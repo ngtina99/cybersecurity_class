@@ -30,13 +30,12 @@ char normalize(char letter) {
         letter = 'I';
 
     // Return the letter or ignore invalid characters.
-    return (letter >= 'A' && letter <= 'Z') ? letter : '\0';
+    return ((letter >= 'A' && letter <= 'Z') ? letter : '\0');
 }
 
 
 // 2. Create the 5x5 Playfair secret key matrix.
-void create_matrix(const char *secret_key,
-                   char matrix[SIZE][SIZE]) {
+void create_matrix(const char *secret_key, char matrix[SIZE][SIZE]) {
 
     // Track which letters have already been used.
     int used[26] = {0};
@@ -71,10 +70,7 @@ void create_matrix(const char *secret_key,
 
 
 // 3. Normalize the message and save the positions of spaces.
-void normalize_message(const char *message,
-                       char *normalized_message,
-                       int *space_positions,
-                       int *space_count) {
+void normalize_message(const char *message, char *normalized_message, int *space_positions, int *space_count) {
 
     int j = 0;
 
@@ -114,9 +110,7 @@ void normalize_message(const char *message,
 
 // 4. Prepare the message in pairs.
 // Record the positions of inserted filler letters.
-void prepare_message(const char *normalized_message,
-                     char *prepared_message,
-                     int *is_filler) {
+void prepare_message(const char *normalized_message, char *prepared_message, int *is_filler) {
 
     int i = 0, j = 0;
 
@@ -179,13 +173,13 @@ int find_position(char matrix[SIZE][SIZE], char letter) {
             if (matrix[row][column] == letter) {
 
                 // Convert row and column to a single index.
-                return row * SIZE + column;
+                return (row * SIZE + column);
             }
         }
     }
 
     // Return -1 if the letter was not found.
-    return -1;
+    return (-1);
 }
 
 
@@ -205,7 +199,7 @@ int transform(const char *message,
     if (message_length % 2 != 0 ||
         (direction != 1 && direction != -1)) {
 
-        return 0;
+         return (0);
     }
 
     // Process two letters at a time.
@@ -222,7 +216,7 @@ int transform(const char *message,
         if (first_position == -1 ||
             second_position == -1) {
 
-            return 0;
+            return (0);
         }
 
         // Get the row and column of the first letter.
@@ -286,7 +280,7 @@ int transform(const char *message,
     output_message[message_length] = '\0';
 
     // Return 1 to indicate success.
-    return 1;
+    return (1);
 }
 
 
@@ -432,7 +426,7 @@ int main(void) {
 
         fprintf(stderr, "Invalid cipher input.\n");
 
-        return 1;
+        return (1);
     }
 
 
@@ -453,5 +447,5 @@ int main(void) {
 
 
     // Program finished successfully.
-    return 0;
+    return (0);
 }
