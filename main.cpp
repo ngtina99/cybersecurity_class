@@ -1,8 +1,12 @@
+
 #include <iostream>
 #include <string>
 #include <stdexcept>
+#include <random>
+
 #include "Person.h"
 #include "DiffieHellman.h"
+
 using namespace std;
 
 // terminal colors
@@ -74,11 +78,25 @@ static void deliverMessage(const Person& sender, const Person& receiver,
 
 int main() {
 
-    // two people with different private keys
-    Tina tina(6);
-    Andris andris(15);
+	// generate random private keys
+	random_device rd;
 
-    exchangeKeys(tina, andris);
+	// private keys between 2 and N - 2
+	uniform_int_distribution<int> distribution(2, N - 2);
+
+	int tinaSecret = distribution(rd);
+	int andrisSecret = distribution(rd);
+
+	// make sure the private keys are different
+	while (tinaSecret == andrisSecret) {
+		andrisSecret = distribution(rd);
+	}
+
+	// create two people
+	Tina tina(tinaSecret);
+	Andris andris(andrisSecret);
+
+	exchangeKeys(tina, andris);
 
     cout << CYAN << "MESSENGER:" << RESET << endl;
 
