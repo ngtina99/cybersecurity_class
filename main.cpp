@@ -5,6 +5,15 @@
 #include "DiffieHellman.h"
 using namespace std;
 
+// terminal colors
+const string RESET = "\033[0m";
+const string CYAN = "\033[36m";
+const string GREEN = "\033[32m";
+const string YELLOW = "\033[33m";
+const string RED = "\033[31m";
+const string PINK = "\033[35m";
+const string BLUE = "\033[34m";
+
 static bool normalizeMessage(string& text) {
 
     if (text.empty() || text.size() > 200) {
@@ -30,7 +39,6 @@ static bool normalizeMessage(string& text) {
     return hasLetter;
 }
 
-// Read a menu choice between 0 and the maximum value
 static int readChoice(int maximum) {
 
     string input;
@@ -40,26 +48,28 @@ static int readChoice(int maximum) {
         if (input.size() == 1) {
             int choice = input[0] - '0';
 
-            if (choice >= 0 && choice <= maximum) {
+            if (choice >= 1 && choice <= maximum) {
                 return choice;
             }
         }
 
-        cout << "Invalid choice. Try again: ";
+        cout << RED << "Invalid choice. Try again: " << RESET;
     }
 
     return 0;
 }
 
-// send an encoded message from one person to the other
-static void deliverMessage(const Person& sender, const Person& receiver, int method, const string& text) {
+static void deliverMessage(const Person& sender, const Person& receiver,
+                           int method, const string& text) {
 
     Message packet = sender.sendMessage(method, text);
     string decoded = receiver.receiveMessage(packet);
 
-    cout << "\n" << sender.getName() << " sends: " << text << endl;
-    cout << "Encoded message: " << packet.ciphertext << endl;
-    cout << receiver.getName() << " receives: " << decoded << endl;
+    cout << CYAN << "\n========== SECRET MESSAGE ==========" << RESET << endl;
+    cout << PINK << sender.getName() << " sends: " << RESET << text << endl;
+    cout << YELLOW << "Encoded message: " << RESET << packet.ciphertext << endl;
+    cout << GREEN << receiver.getName() << " receives: " << RESET << decoded << endl;
+    cout << CYAN << "====================================" << RESET << endl;
 }
 
 int main() {
@@ -70,38 +80,54 @@ int main() {
 
     exchangeKeys(tina, andris);
 
-    cout << "=== Encrypted Messenger ===" << endl;
+    cout << CYAN << "MESSENGER:" << RESET << endl;
+
+    cout << BLUE << "\n--- Diffie-Hellman Key Exchange ---" << RESET << endl;
     cout << "N: " << N << endl;
     cout << "G: " << G << endl;
 
     cout << "Tina's public key: " << tina.getPublicKey() << endl;
     cout << "Andris's public key: " << andris.getPublicKey() << endl;
 
-    cout << "Tina's shared key: " << tina.getSharedKey() << endl;
-    cout << "Andris's shared key: " << andris.getSharedKey() << endl;
+    cout << GREEN << "Tina's shared key: " << tina.getSharedKey() << endl;
+    cout << "Andris's shared key: " << andris.getSharedKey() << RESET << endl;
+
+    if (tina.getSharedKey() == andris.getSharedKey()) {
+        cout << GREEN << "[OK] Key exchange successful!" << RESET << endl;
+    }
+    else {
+        cout << RED << "[ERROR] Key exchange failed." << RESET << endl;
+        return 1;
+    }
 
     while (true) {
 
-        cout << "\n1 Tina sends to Andris" << endl;
-        cout << "2 Andris sends to Tina" << endl;
-        cout << "3 Exit" << endl;
+        cout << CYAN << "\n--- Choose sender ---" << RESET << endl;
+        cout << "1. Tina sends to Andris" << endl;
+        cout << "2. Andris sends to Tina" << endl;
+        cout << "3. Exit" << endl;
         cout << "Enter a single number (1-3): ";
 
-        int sender = readChoice(2);
+        int sender = readChoice(3);
 
-        if (sender == 0) {
+        if (sender == 3 || sender == 0) {
             break;
         }
 
-        cout << "\n1 Group Substitution" << endl;
-        cout << "2 Vigenere" << endl;
-        cout << "3 Playfair" << endl;
-        cout << "4 Back" << endl;
+        cout << CYAN << "\n--- Choose encryption method ---" << RESET << endl;
+        cout << "1. Group Substitution" << endl;
+        cout << "2. Vigenere" << endl;
+        cout << "3. Playfair" << endl;
+        cout << "4. Back" << endl;
         cout << "Enter a single number (1-4): ";
 
-        int method = readChoice(3);
+        int method = readChoice(4);
 
         if (method == 0) {
+            break;
+        }
+
+        if (method == 4) {
             continue;
         }
 
@@ -113,12 +139,12 @@ int main() {
         }
 
         if (!normalizeMessage(text)) {
-            cout << "Use 1-200 characters, letters and spaces only, with at least one letter." << endl;
+            cout << RED << "Use 1-200 characters, letters and spaces only, with at least one letter." << RESET << endl;
             continue;
         }
 
         if (method == PLAYFAIR) {
-            cout << "Note: Playfair converts J to I." << endl;
+            cout << YELLOW << "Note: Playfair converts J to I." << RESET << endl;
         }
 
         try {
@@ -130,11 +156,11 @@ int main() {
             }
         }
         catch (const exception& error) {
-            cout << "Error: " << error.what() << endl;
+            cout << RED << "Error: " << error.what() << RESET << endl;
         }
     }
 
-    cout << "Program ended." << endl;
+    cout << CYAN << "\nMessenger closed. Goodbye!" << RESET << endl;
 
     return 0;
 }
